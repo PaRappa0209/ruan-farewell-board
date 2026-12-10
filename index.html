@@ -85,6 +85,8 @@
       align-items: center;
       z-index: 30;
       pointer-events: none;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
     .status-pill, .settings-btn {
@@ -131,6 +133,74 @@
       background: #FFFBEB;
       border-color: var(--gold-primary);
       transform: translateY(-1px);
+    }
+
+    /* Android 螢幕直接顯示錯誤訊息面板 */
+    .debug-panel {
+      position: fixed;
+      bottom: 12px;
+      left: 12px;
+      right: 12px;
+      max-height: 36vh;
+      overflow-y: auto;
+      background: rgba(15, 23, 42, 0.94);
+      color: #F8FAFC;
+      border: 1.5px solid #F59E0B;
+      border-radius: 14px;
+      padding: 10px 12px;
+      font-size: 12px;
+      line-height: 1.45;
+      z-index: 90;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28);
+      display: none;
+    }
+
+    .debug-panel.visible {
+      display: block;
+    }
+
+    .debug-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      padding-bottom: 4px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+      font-weight: 700;
+      color: #FDE68A;
+    }
+
+    .debug-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .debug-mini-btn {
+      background: rgba(255, 255, 255, 0.14);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 6px;
+      padding: 2px 8px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    .debug-log-item {
+      padding: 3px 0;
+      border-bottom: 1px dashed rgba(255, 255, 255, 0.08);
+      word-break: break-all;
+    }
+
+    .debug-log-item.err {
+      color: #FCA5A5;
+    }
+
+    .debug-log-item.warn {
+      color: #FDE68A;
+    }
+
+    .debug-log-item.info {
+      color: #86EFAC;
     }
 
     /* 主卡片容器 */
@@ -574,11 +644,30 @@
       <span class="status-dot" id="sync-dot"></span>
       <span id="sync-text">連線雲端同步中...</span>
     </div>
-    <button class="settings-btn" id="open-settings-btn" type="button">
-      <span>⚙️</span>
-      <span>看板設定</span>
-    </button>
+    <div style="display:flex; gap:8px; pointer-events:auto;">
+      <button class="settings-btn" id="toggle-debug-btn" type="button">
+        <span>🩺</span>
+        <span>除錯訊息</span>
+      </button>
+      <button class="settings-btn" id="open-settings-btn" type="button">
+        <span>⚙️</span>
+        <span>看板設定</span>
+      </button>
+    </div>
   </div>
+
+  <!-- Android 螢幕直接顯示錯誤訊息面板 -->
+  <aside class="debug-panel visible" id="debug-panel" aria-live="polite">
+    <div class="debug-header">
+      <span>🩺 螢幕診斷記錄（連線逾時或發生錯誤時自動顯示）</span>
+      <div class="debug-actions">
+        <button type="button" class="debug-mini-btn" id="copy-debug-btn">複製</button>
+        <button type="button" class="debug-mini-btn" id="clear-debug-btn">清除</button>
+        <button type="button" class="debug-mini-btn" id="hide-debug-btn">收合</button>
+      </div>
+    </div>
+    <div id="debug-logs"></div>
+  </aside>
 
   <!-- 主紀念看板 -->
   <main class="board-card">
@@ -683,91 +772,27 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 
   <script>
-    // Your web app's Firebase configuration
-    const firebaseConfig = {
-      apiKey: "AIzaSyA3BKDcJCoRFIoq2xaWzqrKEDgJnROUtuw",
-      authDomain: "auto-counter-7ba0d.firebaseapp.com",
-      databaseURL: "https://auto-counter-7ba0d-default-rtdb.firebaseio.com",
-      projectId: "auto-counter-7ba0d",
-      storageBucket: "auto-counter-7ba0d.firebasestorage.app",
-      messagingSenderId: "342218672646",
-      appId: "1:342218672646:web:4545c2b479c2c7df89d187"
-    };
+    // 螢幕除錯記錄器（專門方便 Android 手機直接看到錯誤與連線狀態）
+    const debugPanel = document.getElementById("debug-panel");
+    const debugLogsEl = document.getElementById("debug-logs");
+    const debugHistory = [];
 
-    const DEFAULTS = {
-      name: "阮文程",
-      startDate: "2026-12-09",
-      quote: "「雖然少了神隊友，但我們會堅強活下去的！祝前程似錦、天天準時下班！」",
-      cheers: 0
-    };
+    function appendDebugLog(level, msg) {
+      const timeStr = new Date().toTimeString().split(" ")[0];
+      const text = `[${timeStr}] ${msg}`;
+      debugHistory.push(text);
+      if (debugHistory.length > 40) debugHistory.shift();
 
-    const LOCAL_STORAGE_KEY = "farewell_board_ruan_v1";
-    const DB_PATH = "farewell_board/ruan_wen_cheng";
-
-    let state = { ...DEFAULTS };
-    let db = null;
-    let boardRef = null;
-    let isFirebaseConnected = false;
-
-    // 讀取本機快取
-    function loadLocalState() {
-      try {
-        const saved = localStorage.getItem(LOCAL_STORAGE_KEY);
-        if (saved) {
-          state = { ...DEFAULTS, ...JSON.parse(saved) };
-        }
-      } catch (e) {
-        console.warn("無法讀取本機快取:", e);
-      }
+      const item = document.createElement("div");
+      item.className = `debug-log-item ${level}`;
+      item.textContent = text;
+      debugLogsEl.appendChild(item);
+      debugLogsEl.scrollTop = debugLogsEl.scrollHeight;
+      debugPanel.classList.add("visible");
     }
 
-    function saveLocalState() {
-      try {
-        localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(state));
-      } catch (e) {
-        console.warn("無法寫入本機快取:", e);
-      }
-    }
+    window.addEventListener("error", (event) => {
+      appendDebugLog("err", `JS 錯誤: ${event.message} (${event.filename || ""}:${event.lineno || ""})`);
+    });
 
-    // 更新連線狀態顯示
-    function setSyncStatus(status, text) {
-      const dot = document.getElementById("sync-dot");
-      const label = document.getElementById("sync-text");
-      dot.className = "status-dot " + status;
-      label.textContent = text;
-    }
-
-    // 渲染畫面文字
-    function renderBoard() {
-      document.getElementById("display-name").textContent = state.name || DEFAULTS.name;
-      document.getElementById("display-quote").textContent = state.quote || DEFAULTS.quote;
-      document.getElementById("cheer-count").textContent = Number(state.cheers || 0).toLocaleString();
-
-      const parts = (state.startDate || DEFAULTS.startDate).split("-");
-      if (parts.length === 3) {
-        document.getElementById("start-date-display").textContent =
-          `自由啟航日：${parts[0]} 年 ${parts[1]} 月 ${parts[2]} 日`;
-      }
-      updateTimer();
-    }
-
-    // 即時計時器更新
-    function updateTimer() {
-      const parts = (state.startDate || DEFAULTS.startDate).split("-");
-      const start = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]), 0, 0, 0);
-      const now = new Date();
-      let diffMs = now - start;
-
-      if (diffMs < 0) diffMs = 0;
-
-      const totalSeconds = Math.floor(diffMs / 1000);
-      const days = Math.floor(totalSeconds / 86400);
-      const hours = Math.floor((totalSeconds % 86400) / 3600);
-      const mins = Math.floor((totalSeconds % 3600) / 60);
-      const secs = totalSeconds % 60;
-
-      document.getElementById("days-count").textContent = days;
-      document.getElementById("t-days").textContent = days;
-      document.getElementById("t-hours").textContent = String(hours).padStart(2, "0");
-      document.getElementById("t-mins").textContent = String(mins).padStart(2, "0");
-      document.getElementById("t-secs").textContent = String(secs).
+    window.addEventListener("unhandledrejection", (event
