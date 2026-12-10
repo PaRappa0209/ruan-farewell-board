@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>歡送高飛紀念看板 — 阮文程</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-cream: #FFFDF8;
+      --bg-warm: #FFF5E4;
+      --card-bg: rgba(255, 255, 255, 0.92);
+      --gold-primary: #D97706;
+      --gold-bright: #F59E0B;
+      --gold-light: #FDE68A;
+      --coral-accent: #EA580C;
+      --navy-text: #1E293B;
+      --muted-text: #64748B;
+      --border-gold: rgba(217, 119, 6, 0.25);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: radial-gradient(circle at top left, #FFF7ED 0%, #FFFBEB 45%, #FEF3C7 100%);
+      color: var(--navy-text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* 背景陽光光暈 */
+    .sun-glow {
+      position: fixed;
+      top: -120px;
+      right: -120px;
+      width: 420px;
+      height: 420px;
+      background: radial-gradient(circle, rgba(251, 191, 36, 0.32) 0%, rgba(251, 191, 36, 0) 70%);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .sun-glow-2 {
+      position: fixed;
+      bottom: -140px;
+      left: -100px;
+      width: 380px;
+      height: 380px;
+      background: radial-gradient(circle, rgba(249, 115, 22, 0.16) 0%, rgba(249, 115, 22, 0) 70%);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 50;
+    }
+
+    /* 頂部狀態與設定列 */
+    .top-bar {
+      position: fixed;
+      top: 14px;
+      left: 16px;
+      right: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 30;
+      pointer-events: none;
+    }
+
+    .status-pill, .settings-btn {
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border-gold);
+      box-shadow: 0 4px 12px rgba(217, 119, 6, 0.08);
+      color: var(--navy-text);
+    }
+
+    .status-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #F59E0B;
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.25);
+      transition: all 0.3s ease;
+    }
+
+    .status-dot.online {
+      background: #10B981;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.25);
+    }
+
+    .status-dot.offline {
+      background: #EF4444;
+      box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.22);
+    }
+
+    .settings-btn {
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .settings-btn:hover {
+      background: #FFFBEB;
+      border-color: var(--gold-primary);
+      transform: translateY(-1px);
+    }
+
+    /* 主卡片容器 */
+    .board-card {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 680px;
+      background: var(--card-bg);
+      backdrop-filter: blur(12px);
+      border-radius: 28px;
+      border: 2px solid rgba(245, 158, 11, 0.35);
+      box-shadow:
+        0 20px 50px rgba(180, 83, 9, 0.12),
+        inset 0 0 0 6px rgba(254, 243, 199, 0.45);
+      padding: 40px 32px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .badge-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: linear-gradient(135deg, #FEF3C7 0%, #FDE68A 100%);
+      color: #B45309;
+      font-weight: 700;
+      font-size: 13px;
+      letter-spacing: 0.08em;
+      padding: 6px 16px;
+      border-radius: 999px;
+      border: 1px solid rgba(217, 119, 6, 0.25);
+    }
+
+    .headline {
+      font-size: clamp(1.35rem, 3.2vw, 1.95rem);
+      font-weight: 800;
+      color: var(--navy-text);
+      line-height: 1.4;
+    }
+
+    .target-name {
+      display: inline-block;
+      color: var(--coral-accent);
+      background: linear-gradient(transparent 62%, #FDE68A 62%);
+      padding: 0 8px;
+      border-radius: 4px;
+      font-family: 'Noto Serif TC', serif;
+      font-weight: 900;
+    }
+
+    /* 巨大天數區 */
+    .days-showcase {
+      display: flex;
+      align-items: baseline;
+      justify-content: center;
+      gap: 10px;
+      margin: 4px 0;
+    }
+
+    .days-prefix, .days-suffix {
+      font-size: clamp(1.3rem, 2.8vw, 1.75rem);
+      font-weight: 700;
+      color: #475569;
+    }
+
+    .days-number {
+      font-family: 'Noto Serif TC', serif;
+      font-size: clamp(4.8rem, 13vw, 7.5rem);
+      font-weight: 900;
+      line-height: 1;
+      background: linear-gradient(135deg, #EA580C 0%, #D97706 45%, #F59E0B 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 6px 14px rgba(217, 119, 6, 0.22));
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    /* 精準時鐘膠囊 */
+    .live-timer {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      background: #FFFBEB;
+      border: 1px solid #FDE68A;
+      border-radius: 16px;
+      padding: 10px 20px;
+      flex-wrap: wrap;
+    }
+
+    .time-unit {
+      display: flex;
+      align-items: baseline;
+      gap: 3px;
+    }
+
+    .time-val {
+      font-variant-numeric: tabular-nums;
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: #B45309;
+    }
+
+    .time-lbl {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted-text);
+    }
+
+    .time-sep {
+      color: #FCD34D;
+      font-weight: 700;
+    }
+
+    .start-date-note {
+      font-size: 13px;
+      color: var(--muted-text);
+      font-weight: 500;
+    }
+
+    .quote-box {
+      font-size: clamp(0.95rem, 2vw, 1.1rem);
+      color: #475569;
+      background: rgba(254, 243, 199, 0.45);
+      border-left: 4px solid var(--gold-bright);
+      padding: 12px 18px;
+      border-radius: 0 12px 12px 0;
+      max-width: 520px;
+      line-height: 1.6;
+      font-weight: 500;
+    }
+
+    /* 祝福互動區 */
+    .cheer-section {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    .cheer-btn {
+      cursor: pointer;
+      border: none;
+      outline: none;
+      background: linear-gradient(135deg, #F59E0B 0%, #EA580C 100%);
+      color: #FFFFFF;
+      font-family: inherit;
+      font-size: 1.08rem;
+      font-weight: 800;
+      padding: 14px 32px;
+      border-radius: 999px;
+      box-shadow: 0 10px 24px rgba(234, 88, 12, 0.32);
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      transition: transform 0.15s ease, box-shadow 0.2s ease;
+      user-select: none;
+    }
+
+    .cheer-btn:hover {
+      transform: translateY(-2px) scale(1.02);
+      box-shadow: 0 14px 28px rgba(234, 88, 12, 0.38);
+    }
+
+    .cheer-btn:active {
+      transform: translateY(1px) scale(0.97);
+    }
+
+    .cheer-counter {
+      font-size: 14px;
+      font-weight: 700;
+      color: #B45309;
+      background: #FEF3C7;
+      padding: 5px 14px;
+      border-radius: 999px;
+    }
+
+    .cheer-toast {
+      min-height: 22px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--coral-accent);
+      opacity: 0;
+      transform: translateY(4px);
+      transition: all 0.25s ease;
+    }
+
+    .cheer-toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* 橫向（Landscape）寬螢幕單頁雙欄自適應佈局 */
+    @media (orientation: landscape) and (min-width: 640px) {
+      body {
+        padding: 54px 24px 18px;
+      }
+
+      .board-card {
+        max-width: 960px;
+        padding: 28px 38px;
+        display: grid;
+        grid-template-columns: 1.1fr 0.9fr;
+        grid-template-areas:
+          "left right";
+        gap: 28px;
+        text-align: left;
+        align-items: center;
+      }
+
+      .landscape-left {
+        grid-area: left;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+        border-right: 1px dashed rgba(217, 119, 6, 0.3);
+        padding-right: 28px;
+      }
+
+      .landscape-right {
+        grid-area: right;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        gap: 14px;
+      }
+
+      .days-showcase {
+        justify-content: flex-start;
+      }
+
+      .days-number {
+        font-size: clamp(4.2rem, 9vw, 6.2rem);
+      }
+
+      .quote-box {
+        width: 100%;
+        text-align: left;
+      }
+    }
+
+    /* 手機橫向極緊湊高度適配 */
+    @media (orientation: landscape) and (max-height: 460px) {
+      body {
+        padding: 46px 14px 10px;
+      }
+      .top-bar {
+        top: 8px;
+      }
+      .status-pill, .settings-btn {
+        padding: 4px 10px;
+        font-size: 12px;
+      }
+      .board-card {
+        padding: 16px 24px;
+        gap: 18px;
+        border-radius: 20px;
+      }
+      .landscape-left {
+        gap: 6px;
+        padding-right: 18px;
+      }
+      .landscape-right {
+        gap: 8px;
+      }
+      .days-number {
+        font-size: 3.6rem;
+      }
+      .live-timer {
+        padding: 6px 12px;
+        gap: 8px;
+      }
+      .time-val {
+        font-size: 1rem;
+      }
+      .quote-box {
+        padding: 8px 12px;
+        font-size: 0.88rem;
+      }
+      .cheer-btn {
+        padding: 10px 22px;
+        font-size: 0.95rem;
+      }
+    }
+
+    /* 設定彈窗 */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: #FFFFFF;
+      width: 100%;
+      max-width: 440px;
+      border-radius: 22px;
+      padding: 24px;
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.18);
+      border: 1px solid #FDE68A;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    .modal-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--navy-text);
+    }
+
+    .close-btn {
+      background: none;
+      border: none;
+      font-size: 1.4rem;
+      cursor: pointer;
+      color: var(--muted-text);
+      line-height: 1;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+      text-align: left;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      color: #334155;
+      margin-bottom: 6px;
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1.5px solid #E2E8F0;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--navy-text);
+      transition: border-color 0.2s;
+    }
+
+    .form-input:focus {
+      outline: none;
+      border-color: var(--gold-bright);
+    }
+
+    .preset-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .chip {
+      font-size: 12px;
+      background: #FFFBEB;
+      color: #B45309;
+      border: 1px solid #FDE68A;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .chip:hover {
+      background: #FEF3C7;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .btn-secondary, .btn-primary {
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      border: none;
+    }
+
+    .btn-secondary {
+      background: #F1F5F9;
+      color: #475569;
+    }
+
+    .btn-secondary:hover {
+      background: #E2E8F0;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #F59E0B 0%, #EA580C 100%);
+      color: #FFFFFF;
+      flex: 1;
+    }
+
+    .btn-primary:hover {
+      opacity: 0.94;
+    }
+  </style>
+</head>
+<body>
+  <div class="sun-glow"></div>
+  <div class="sun-glow-2"></div>
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- 頂部狀態與設定按鈕 -->
+  <div class="top-bar">
+    <div class="status-pill" id="sync-status-pill" title="Firebase 即時同步狀態">
+      <span class="status-dot" id="sync-dot"></span>
+      <span id="sync-text">連線雲端同步中...</span>
+    </div>
+    <button class="settings-btn" id="open-settings-btn" type="button">
+      <span>⚙️</span>
+      <span>看板設定</span>
+    </button>
+  </div>
+
+  <!-- 主紀念看板 -->
+  <main class="board-card">
+    <div class="landscape-left">
+      <div class="badge-tag">
+        <span>✈️</span>
+        <span>榮退高飛 · 歡送紀念看板</span>
+      </div>
+
+      <h1 class="headline">
+        今天是沒有 <span class="target-name" id="display-name">阮文程</span> 的
+      </h1>
+
+      <div class="days-showcase">
+        <span class="days-prefix">第</span>
+        <span class="days-number" id="days-count">1</span>
+        <span class="days-suffix">天</span>
+      </div>
+
+      <div class="live-timer" aria-label="精確計時器">
+        <div class="time-unit">
+          <span class="time-val" id="t-days">1</span>
+          <span class="time-lbl">天</span>
+        </div>
+        <span class="time-sep">:</span>
+        <div class="time-unit">
+          <span class="time-val" id="t-hours">00</span>
+          <span class="time-lbl">時</span>
+        </div>
+        <span class="time-sep">:</span>
+        <div class="time-unit">
+          <span class="time-val" id="t-mins">00</span>
+          <span class="time-lbl">分</span>
+        </div>
+        <span class="time-sep">:</span>
+        <div class="time-unit">
+          <span class="time-val" id="t-secs">00</span>
+          <span class="time-lbl">秒</span>
+        </div>
+      </div>
+
+      <p class="start-date-note" id="start-date-display">自由啟航日：2026 年 12 月 09 日</p>
+    </div>
+
+    <div class="landscape-right">
+      <blockquote class="quote-box" id="display-quote">
+        「雖然少了神隊友，但我們會堅強活下去的！祝前程似錦、天天準時下班！」
+      </blockquote>
+
+      <div class="cheer-section">
+        <button class="cheer-btn" id="cheer-btn" type="button">
+          <span>🥂</span>
+          <span>舉杯歡送 · 獻上祝福</span>
+        </button>
+        <div class="cheer-counter">
+          全辦公室已累計送出 <strong id="cheer-count">0</strong> 次祝福
+        </div>
+        <div class="cheer-toast" id="cheer-toast">祝福已送達！</div>
+      </div>
+    </div>
+  </main>
+
+  <!-- 設定彈窗 -->
+  <div class="modal-backdrop" id="settings-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2 class="modal-title" id="modal-title">✏️ 編輯歡送看板設定（全體同步）</h2>
+        <button class="close-btn" id="close-settings-btn" type="button" aria-label="關閉">&times;</button>
+      </div>
+
+      <form id="settings-form">
+        <div class="form-group">
+          <label class="form-label" for="input-name">高飛同仁姓名</label>
+          <input class="form-input" type="text" id="input-name" required maxlength="20" />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="input-date">計算起始日期</label>
+          <input class="form-input" type="date" id="input-date" required />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="input-quote">辦公室歡送金句</label>
+          <input class="form-input" type="text" id="input-quote" maxlength="80" />
+          <div class="preset-chips">
+            <button type="button" class="chip" data-quote="「雖然少了神隊友，但我們會堅強活下去的！祝前程似錦、天天準時下班！」">經典幽默</button>
+            <button type="button" class="chip" data-quote="「恭喜成功登出！外面的世界很精彩，記得有空回來請喝飲料！」">恭喜登出</button>
+            <button type="button" class="chip" data-quote="「感謝這段時間的罩顧，願你下一站薪水翻倍、煩惱歸零！」">暖心祝福</button>
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn-secondary" id="reset-default-btn">恢復預設</button>
+          <button type="submit" class="btn-primary">儲存並同步給大家</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Firebase SDK (Compat 版確保直接雙擊 HTML 或靜態代管皆可穩定運作) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+  <script>
+    // Your web app's Firebase configuration
+    const firebaseConfig = {
+      apiKey: "AIzaSyA3BKDcJCoRFIoq2xaWzqrKEDgJnROUtuw",
+      authDomain: "auto-counter-7ba0d.firebaseapp.com",
+      databaseURL: "https://auto-counter-7ba0d-default-rtdb.firebaseio.com",
+      projectId: "auto-counter-7ba0d",
+      storageBucket: "auto-counter-7ba0d.firebasestorage.app",
+      messagingSenderId: "342218672646",
+      appId: "1:342218672646:web:4545c2b479c2c7df89d187"
+    };
+
+    const DEFAULTS = {
+      name: "阮文程",
+      startDate: "2026-12-09",
+      quote: "「雖然少了神隊友，但我們會堅強活下去的！祝前程似錦、天天準時下班！」",
+      cheers: 0
+    };
+
+    const LOCAL_STORAGE_KEY = "farewell_board_ruan_v1";
+    const DB_PATH = "farewell_board/ruan_wen_cheng";
+
+    let state = { ...DEFAULTS };
+    let db = null;
+    let boardRef = null;
+    let isFirebaseConnected = false;
+
+    // 讀取本機快取
+    function loadLocalState() {
+      try {
+        const saved = localStorage.getItem(LOCAL_STORAGE_KEY);
+        if (saved) {
+          state = { ...DEFAULTS, ...JSON.parse(saved) };
+        }
+      } catch (e) {
+        console.warn("無法讀取本機快取:", e);
+      }
+    }
+
+    function saveLocalState() {
+      try {
+        localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.warn("無法寫入本機快取:", e);
+      }
+    }
+
+    // 更新連線狀態顯示
+    function setSyncStatus(status, text) {
+      const dot = document.getElementById("sync-dot");
+      const label = document.getElementById("sync-text");
+      dot.className = "status-dot " + status;
+      label.textContent = text;
+    }
+
+    // 渲染畫面文字
+    function renderBoard() {
+      document.getElementById("display-name").textContent = state.name || DEFAULTS.name;
+      document.getElementById("display-quote").textContent = state.quote || DEFAULTS.quote;
+      document.getElementById("cheer-count").textContent = Number(state.cheers || 0).toLocaleString();
+
+      const parts = (state.startDate || DEFAULTS.startDate).split("-");
+      if (parts.length === 3) {
+        document.getElementById("start-date-display").textContent =
+          `自由啟航日：${parts[0]} 年 ${parts[1]} 月 ${parts[2]} 日`;
+      }
+      updateTimer();
+    }
+
+    // 即時計時器更新
+    function updateTimer() {
+      const parts = (state.startDate || DEFAULTS.startDate).split("-");
+      const start = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]), 0, 0, 0);
+      const now = new Date();
+      let diffMs = now - start;
+
+      if (diffMs < 0) diffMs = 0;
+
+      const totalSeconds = Math.floor(diffMs / 1000);
+      const days = Math.floor(totalSeconds / 86400);
+      const hours = Math.floor((totalSeconds % 86400) / 3600);
+      const mins = Math.floor((totalSeconds % 3600) / 60);
+      const secs = totalSeconds % 60;
+
+      document.getElementById("days-count").textContent = days;
+      document.getElementById("t-days").textContent = days;
+      document.getElementById("t-hours").textContent = String(hours).padStart(2, "0");
+      document.getElementById("t-mins").textContent = String(mins).padStart(2, "0");
+      document.getElementById("t-secs").textContent = String(secs).
