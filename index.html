@@ -11,7 +11,7 @@
     :root {
       --bg-cream: #FFFDF8;
       --bg-warm: #FFF5E4;
-      --card-bg: rgba(255, 255, 255, 0.94);
+      --card-bg: rgba(255, 255, 255, 0.95);
       --gold-primary: #D97706;
       --gold-bright: #F59E0B;
       --gold-light: #FDE68A;
@@ -35,8 +35,8 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
-      padding: 82px 14px 28px;
+      justify-content: flex-start;
+      padding: 18px 14px 36px;
       overflow-x: hidden;
       position: relative;
     }
@@ -74,7 +74,7 @@
       z-index: 50;
     }
 
-    /* 頂部狀態與設定列：改為正常流排，避免手機窄螢幕重疊擋住按鈕 */
+    /* 頂部狀態與設定列 */
     .top-bar {
       position: relative;
       width: 100%;
@@ -325,7 +325,179 @@
       transform: translateY(0);
     }
 
-    /* 螢幕診斷記錄區塊：放在卡片下方正常流排，絕不遮擋按鈕 */
+    /* 留言牆區塊 */
+    .guestbook-card {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 680px;
+      background: var(--card-bg);
+      border-radius: 24px;
+      border: 2px solid rgba(245, 158, 11, 0.28);
+      box-shadow: 0 14px 36px rgba(180, 83, 9, 0.08);
+      padding: 24px;
+      margin-top: 16px;
+      text-align: left;
+    }
+
+    .guestbook-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .guestbook-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--navy-text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .guestbook-count-badge {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #B45309;
+      background: #FEF3C7;
+      padding: 4px 12px;
+      border-radius: 999px;
+    }
+
+    .guestbook-form {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background: #FFFBEB;
+      border: 1px solid #FDE68A;
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 18px;
+    }
+
+    .guestbook-row {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    @media (min-width: 540px) {
+      .guestbook-row {
+        grid-template-columns: 180px 1fr;
+      }
+    }
+
+    .gb-input, .gb-textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1.5px solid #FDE68A;
+      border-radius: 10px;
+      background: #FFFFFF;
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--navy-text);
+    }
+
+    .gb-input:focus, .gb-textarea:focus {
+      outline: none;
+      border-color: var(--gold-bright);
+    }
+
+    .gb-textarea {
+      resize: vertical;
+      min-height: 68px;
+    }
+
+    .gb-submit-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .gb-hint {
+      font-size: 12px;
+      color: var(--muted-text);
+    }
+
+    .gb-submit-btn {
+      cursor: pointer;
+      border: none;
+      background: linear-gradient(135deg, #F59E0B 0%, #EA580C 100%);
+      color: #FFFFFF;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      padding: 9px 20px;
+      border-radius: 10px;
+      box-shadow: 0 6px 16px rgba(234, 88, 12, 0.24);
+      transition: transform 0.15s ease, opacity 0.2s ease;
+    }
+
+    .gb-submit-btn:active {
+      transform: scale(0.97);
+    }
+
+    .gb-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 360px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    .gb-item {
+      background: #FFFDF8;
+      border: 1px solid rgba(217, 119, 6, 0.18);
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .gb-item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+    }
+
+    .gb-author {
+      font-weight: 800;
+      color: #B45309;
+    }
+
+    .gb-time {
+      color: var(--muted-text);
+      font-size: 11.5px;
+    }
+
+    .gb-content {
+      font-size: 14px;
+      color: var(--navy-text);
+      line-height: 1.55;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .gb-empty {
+      text-align: center;
+      color: var(--muted-text);
+      font-size: 13.5px;
+      padding: 20px 10px;
+      background: #FFFDF8;
+      border-radius: 12px;
+      border: 1px dashed rgba(217, 119, 6, 0.25);
+    }
+
+    /* 螢幕診斷記錄區塊：預設收合（display: none），點擊按鈕才展開 */
     .debug-panel {
       position: relative;
       z-index: 20;
@@ -401,7 +573,7 @@
     /* 橫向（Landscape）寬螢幕單頁雙欄自適應佈局 */
     @media (orientation: landscape) and (min-width: 640px) {
       body {
-        padding: 20px 24px 28px;
+        padding: 20px 24px 36px;
       }
 
       .board-card {
@@ -415,7 +587,7 @@
         align-items: center;
       }
 
-      .debug-panel {
+      .guestbook-card, .debug-panel {
         max-width: 960px;
       }
 
@@ -662,8 +834,48 @@
     </div>
   </main>
 
-  <!-- 螢幕診斷記錄區塊 -->
-  <aside class="debug-panel visible" id="debug-panel" aria-live="polite">
+  <!-- 歡送留言牆 -->
+  <section class="guestbook-card" aria-label="歡送留言牆">
+    <div class="guestbook-header">
+      <h2 class="guestbook-title">
+        <span>💌</span>
+        <span>同仁歡送留言牆</span>
+      </h2>
+      <span class="guestbook-count-badge" id="guestbook-count">0 則留言</span>
+    </div>
+
+    <form class="guestbook-form" id="guestbook-form">
+      <div class="guestbook-row">
+        <input
+          class="gb-input"
+          type="text"
+          id="gb-author"
+          placeholder="您的暱稱或姓名"
+          maxlength="20"
+          required
+        />
+        <input
+          class="gb-input"
+          type="text"
+          id="gb-message"
+          placeholder="寫下想對阮文程說的話或祝福..."
+          maxlength="200"
+          required
+        />
+      </div>
+      <div class="gb-submit-row">
+        <span class="gb-hint">留言將即時同步至全體看板</span>
+        <button class="gb-submit-btn" type="submit">✉️ 送出留言</button>
+      </div>
+    </form>
+
+    <div class="gb-list" id="guestbook-list">
+      <div class="gb-empty">目前還沒有留言，快來搶頭香送出第一句祝福吧！</div>
+    </div>
+  </section>
+
+  <!-- 螢幕診斷記錄區塊（預設收合） -->
+  <aside class="debug-panel" id="debug-panel" aria-live="polite">
     <div class="debug-header">
       <span>🩺 螢幕診斷記錄</span>
       <div class="debug-actions">
@@ -732,7 +944,6 @@
       item.textContent = text;
       debugLogsEl.appendChild(item);
       debugLogsEl.scrollTop = debugLogsEl.scrollHeight;
-      debugPanel.classList.add("visible");
     }
 
     window.addEventListener("error", (event) => {
@@ -781,11 +992,15 @@
     };
 
     const LOCAL_STORAGE_KEY = "farewell_board_ruan_v1";
+    const LOCAL_GUESTBOOK_KEY = "farewell_guestbook_ruan_v1";
     const DB_PATH = "farewell_board/ruan_wen_cheng";
+    const GUESTBOOK_PATH = "farewell_board/ruan_wen_cheng/messages";
 
     let state = { ...DEFAULTS };
+    let messages = [];
     let db = null;
     let boardRef = null;
+    let messagesRef = null;
     let isFirebaseConnected = false;
 
     function loadLocalState() {
@@ -793,6 +1008,11 @@
         const saved = localStorage.getItem(LOCAL_STORAGE_KEY);
         if (saved) {
           state = { ...DEFAULTS, ...JSON.parse(saved) };
+        }
+        const savedMsgs = localStorage.getItem(LOCAL_GUESTBOOK_KEY);
+        if (savedMsgs) {
+          const parsed = JSON.parse(savedMsgs);
+          if (Array.isArray(parsed)) messages = parsed;
         }
       } catch (e) {
         appendDebugLog("warn", "無法讀取本機快取: " + e.message);
@@ -807,11 +1027,54 @@
       }
     }
 
+    function saveLocalMessages() {
+      try {
+        localStorage.setItem(LOCAL_GUESTBOOK_KEY, JSON.stringify(messages));
+      } catch (e) {
+        appendDebugLog("warn", "無法寫入本機留言快取: " + e.message);
+      }
+    }
+
     function setSyncStatus(status, text) {
       const dot = document.getElementById("sync-dot");
       const label = document.getElementById("sync-text");
       dot.className = "status-dot " + status;
       label.textContent = text;
+    }
+
+    function formatTimestamp(ts) {
+      if (!ts) return "";
+      const d = new Date(Number(ts));
+      if (isNaN(d.getTime())) return "";
+      const pad = (n) => String(n).padStart(2, "0");
+      return `${d.getMonth() + 1}/${d.getDate()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    function renderGuestbook() {
+      const listEl = document.getElementById("guestbook-list");
+      const countEl = document.getElementById("guestbook-count");
+      countEl.textContent = `${messages.length} 則留言`;
+
+      if (!messages.length) {
+        listEl.innerHTML = `<div class="gb-empty">目前還沒有留言，快來搶頭香送出第一句祝福吧！</div>`;
+        return;
+      }
+
+      const sorted = [...messages].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      listEl.innerHTML = sorted.map((m) => {
+        const safeAuthor = String(m.author || "匿名同仁").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+        const safeText = String(m.text || "").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+        const timeStr = formatTimestamp(m.createdAt);
+        return `
+          <article class="gb-item">
+            <div class="gb-item-top">
+              <span class="gb-author">💬 ${safeAuthor}</span>
+              <span class="gb-time">${timeStr}</span>
+            </div>
+            <p class="gb-content">${safeText}</p>
+          </article>
+        `;
+      }).join("");
     }
 
     function renderBoard() {
@@ -851,7 +1114,7 @@
       appendDebugLog("info", `開始初始化 Firebase (${firebaseConfig.databaseURL})...`);
 
       if (typeof firebase === "undefined") {
-        appendDebugLog("err", "Firebase SDK 未載入（可能被網路或阻擋器封鎖 gstatic.com）");
+        appendDebugLog("err", "Firebase SDK 未載入");
         setSyncStatus("offline", "SDK 載入失敗（本機模式）");
         return;
       }
@@ -860,10 +1123,11 @@
         firebase.initializeApp(firebaseConfig);
         db = firebase.database();
         boardRef = db.ref(DB_PATH);
+        messagesRef = db.ref(GUESTBOOK_PATH);
 
         const connectTimeout = setTimeout(() => {
           if (!isFirebaseConnected) {
-            appendDebugLog("warn", "5 秒內尚未連上 .info/connected。請檢查：1) 是否已在 Firebase 建立 Realtime Database 2) Rules 是否允許讀寫 3) 目前網路是否封鎖 firebaseio.com");
+            appendDebugLog("warn", "5 秒內尚未連上 .info/connected。");
           }
         }, 5000);
 
@@ -885,7 +1149,6 @@
 
         boardRef.on("value", (snapshot) => {
           const data = snapshot.val();
-          appendDebugLog("info", `收到雲端資料快照: ${data ? "有資料 (cheers=" + data.cheers + ")" : "空節點 (null)"}`);
           if (data) {
             const prevCheers = Number(state.cheers || 0);
             state = {
@@ -901,16 +1164,31 @@
               burstConfetti(18);
             }
           } else {
-            appendDebugLog("warn", "雲端尚無資料，嘗試寫入預設值...");
-            boardRef.set(DEFAULTS).then(() => {
-              appendDebugLog("info", "預設值已寫入雲端！");
-            }).catch((err) => {
+            boardRef.set(DEFAULTS).catch((err) => {
               appendDebugLog("err", `寫入預設值失敗: ${err.code || ""} ${err.message}`);
             });
           }
         }, (error) => {
-          appendDebugLog("err", `讀取資料失敗（多半是 Rules 權限不足）: ${error.code || ""} ${error.message}`);
+          appendDebugLog("err", `讀取資料失敗: ${error.code || ""} ${error.message}`);
           setSyncStatus("offline", "雲端權限受限（使用本機模式）");
+        });
+
+        messagesRef.on("value", (snapshot) => {
+          const val = snapshot.val();
+          if (val && typeof val === "object") {
+            messages = Object.entries(val).map(([id, item]) => ({
+              id,
+              author: item.author || "匿名同仁",
+              text: item.text || "",
+              createdAt: item.createdAt || 0
+            }));
+          } else {
+            messages = [];
+          }
+          saveLocalMessages();
+          renderGuestbook();
+        }, (error) => {
+          appendDebugLog("err", `讀取留言失敗: ${error.code || ""} ${error.message}`);
         });
       } catch (err) {
         appendDebugLog("err", `Firebase 初始化例外: ${err.message}`);
@@ -918,6 +1196,41 @@
       }
     }
 
+    // 留言表單送出
+    document.getElementById("guestbook-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const authorInput = document.getElementById("gb-author");
+      const msgInput = document.getElementById("gb-message");
+      const author = authorInput.value.trim();
+      const text = msgInput.value.trim();
+      if (!author || !text) return;
+
+      const newMsg = {
+        author,
+        text,
+        createdAt: Date.now()
+      };
+
+      if (messagesRef) {
+        messagesRef.push(newMsg).then(() => {
+          appendDebugLog("info", `已發佈來自「${author}」的留言`);
+        }).catch((err) => {
+          appendDebugLog("err", `留言同步失敗，已存於本機: ${err.message}`);
+          messages.push({ id: "local_" + Date.now(), ...newMsg });
+          saveLocalMessages();
+          renderGuestbook();
+        });
+      } else {
+        messages.push({ id: "local_" + Date.now(), ...newMsg });
+        saveLocalMessages();
+        renderGuestbook();
+      }
+
+      msgInput.value = "";
+      burstConfetti(24);
+    });
+
+    // 祝福彩帶紙花粒子特效
     const canvas = document.getElementById("confetti-canvas");
     const ctx = canvas.getContext("2d");
     let particles = [];
@@ -996,11 +1309,9 @@
       if (boardRef) {
         boardRef.child("cheers").transaction((current) => {
           return (Number(current) || 0) + 1;
-        }, (err, committed, snapshot) => {
+        }, (err) => {
           if (err) {
             appendDebugLog("err", `送出祝福到雲端失敗: ${err.code || ""} ${err.message}`);
-          } else if (committed) {
-            appendDebugLog("info", `祝福已同步至雲端，最新總數: ${snapshot ? snapshot.val() : state.cheers}`);
           }
         });
       }
@@ -1051,8 +1362,6 @@
           name: newName,
           startDate: newDate,
           quote: newQuote
-        }).then(() => {
-          appendDebugLog("info", "看板設定已同步至雲端！");
         }).catch((err) => {
           appendDebugLog("err", `同步設定到雲端失敗: ${err.code || ""} ${err.message}`);
         });
@@ -1070,6 +1379,7 @@
 
     loadLocalState();
     renderBoard();
+    renderGuestbook();
     setInterval(updateTimer, 1000);
     initFirebase();
     setTimeout(() => burstConfetti(28), 400);
